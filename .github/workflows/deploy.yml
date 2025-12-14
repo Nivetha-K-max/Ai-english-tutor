@@ -1,0 +1,57 @@
+name: Deploy to Kubernetes (Helm)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: '1.27.0'
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v1
+        with:
+          version: '3.12.0'
+
+      - name: Configure kubeconfig
+        if: secrets.KUBE_CONFIG != ''
+        run: |
+          echo "Writing kubeconfig to file"
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 --decode > $HOME/.kube/config
+          export KUBECONFIG=$HOME/.kube/config
+
+      - name: Ensure namespace
+        run: |
+          kubectl apply -f infra/k8s/namespace.yaml
+
+      - name: Apply backend secrets from GitHub Secrets
+        run: |
+          kubectl create secret generic backend-env \
+            --namespace backend \
+            --from-literal=JWT_SECRET='${{ secrets.JWT_SECRET }}' \
+            --from-literal=OPENAI_API_KEY='${{ secrets.OPENAI_API_KEY }}' \
+            --from-literal=MONGO_URI='${{ secrets.MONGO_URI }}' \
+            --dry-run=client -o yaml | kubectl apply -f -
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+
+      - name: Helm upgrade/install backend
+        run: |
+          helm upgrade --install ai-english-tutor-backend infra/helm/backend \
+            --namespace backend \
+            --create-namespace \
+            --set image.repository=ghcr.io/${{ github.repository_owner }}/ai-english-tutor-backend \
+            --set image.tag=${{ github.sha }}

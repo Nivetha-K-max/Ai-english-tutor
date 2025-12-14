@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "coturn.fullname" . | default .Chart.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "coturn.fullname" . | default .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "coturn.fullname" . | default .Chart.Name }}
+    spec:
+      containers:
+        - name: coturn
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 3478
+              name: turn-udp
+              protocol: UDP
+            - containerPort: 3478
+              name: turn-tcp
+              protocol: TCP
+            - containerPort: 5349
+              name: turn-tls
+              protocol: TCP
+          args:
+            - "-n"
+            - "--realm"
+            - "{{ .Values.realm }}"
+            - "--listening-port"
+            - "3478"
+            - "--tls-listening-port"
+            - "5349"
+            - "--lt-cred-mech"
+            - "--use-auth-secret"
+          env:
+            - name: COTURN_AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.longTermCredentialSecret }}
+                  key: auth_secret
+          resources: {{ toYaml .Values.resources | nindent 12 }}

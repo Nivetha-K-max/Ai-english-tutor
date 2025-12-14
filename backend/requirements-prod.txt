@@ -1,0 +1,23 @@
+# Production requirements (Linux/container-ready)
+fastapi==0.124.2
+uvicorn[standard]==0.22.0
+httpx==0.24.1
+aiohttp==3.8.5
+python-dotenv==1.2.1
+pymongo==4.15.5
+# motor can be used for async MongoDB access; uncomment if needed in production
+# motor==3.5.1
+passlib[bcrypt]==1.7.4
+PyJWT==2.8.0
+openai==2.11.0
+python-multipart==0.0.6
+pydantic==2.12.5
+typing_extensions==4.15.0
+uvloop==0.17.0
+aiofiles==23.2.1
+websockets==11.0.3
+# Audio processing (optional - include if using server-side audio processing)
+numpy==1.26.5
+soundfile==0.12.1
+pydub==0.25.1
+gunicorn==21.2.0

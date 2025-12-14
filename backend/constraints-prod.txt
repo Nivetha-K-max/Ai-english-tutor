@@ -1,0 +1,6 @@
+# Optional pip constraints file for production to ensure reproducible builds.
+# You can generate this via `pip-compile` or `pip freeze` from a known good environment.
+# Example (placeholder):
+# fastapi==0.124.2
+# uvicorn==0.22.0
+# openai==2.11.0

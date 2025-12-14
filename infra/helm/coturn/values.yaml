@@ -1,0 +1,20 @@
+replicaCount: 1
+
+image:
+  repository: instrumentisto/coturn
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 3478
+  tlsPort: 5349
+
+realm: "ai-english-tutor.example.com"
+
+auth:
+  longTermCredentialSecret: coturn-users
+  # Set auth.type to static to use a secret, or dynamic to use REST API
+  type: static
+
+resources: {}

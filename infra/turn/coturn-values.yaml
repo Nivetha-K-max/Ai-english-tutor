@@ -1,0 +1,22 @@
+# Example values for deploying coturn via Helm (stable/coturn or community chart)
+realm: "ai-english-tutor.example.com"
+externalIP: ""
+service:
+  type: LoadBalancer
+  port: 3478
+  tlsPort: 5349
+auth:
+  type: long-term
+  # Provide a Kubernetes secret holding turn users or enable dynamic credentials
+  secretName: coturn-users
+redis:
+  enabled: false
+
+# Relay transport settings
+relay:
+  transport: udp
+
+# TLS configuration (optional)
+tls:
+  enabled: false
+  secretName: ""

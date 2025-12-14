@@ -1,0 +1,44 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/OWNER/ai-english-tutor-backend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  hostname: example.com
+  annotations: {}
+
+resources: {}
+
+env:
+  OPENAI_API_KEY: ""
+  MONGO_URI: "mongodb://mongo:27017/ai_tutor"
+  JWT_SECRET: "change-me"
+  SENTRY_DSN: ""
+
+turn:
+  stunServers: []
+  turnServers: []
+
+sentry:
+  dsn: ""
+
+readinessProbe:
+  path: /health
+  port: 8000
+
+livenessProbe:
+  path: /health
+  port: 8000
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 60
